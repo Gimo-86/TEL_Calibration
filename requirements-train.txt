@@ -1,0 +1,8 @@
+# Training requirements (install these only when you plan to train).
+# IMPORTANT: Install PyTorch first with the correct wheel for your platform
+# (CPU vs CUDA). Example for CPU-only on Windows:
+# pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision torchaudio
+
+# pin stable-baselines3 to major version 2 for compatibility with gymnasium
+stable-baselines3>=2.0,<3.0
+# torch is intentionally omitted here; install it manually as shown above
