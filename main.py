@@ -41,7 +41,7 @@ def run_demo(train=False):
 	for i in range(6):
 		# Simulate YOLOv5 supplying a target_x in meters; replace with real data
 		target_x = float(np.random.uniform(15.0, 90.0))
-		obs = env.reset(target_x=target_x)
+		obs, info = env.reset(target_x=target_x)
 
 		# Choose action (model or heuristic)
 		try:
@@ -50,7 +50,14 @@ def run_demo(train=False):
 			# fallback to heuristic if something goes wrong
 			action = agent.heuristic_action_for_target(target_x, max_speed=env.max_speed)
 
-		obs2, reward, done, info = env.step(action)
+		step_ret = env.step(action)
+		# Support both Gym (obs, reward, done, info) and Gymnasium
+		# (obs, reward, terminated, truncated, info)
+		if isinstance(step_ret, tuple) and len(step_ret) == 5:
+			obs2, reward, terminated, truncated, info = step_ret
+			done = bool(terminated or truncated)
+		else:
+			obs2, reward, done, info = step_ret
 
 		print(f"Launch {i+1}: target_x={target_x:.2f}")
 		print(f"  action(angle,speed)=({action[0]:.3f},{action[1]:.2f})")

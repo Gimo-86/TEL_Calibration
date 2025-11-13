@@ -97,8 +97,23 @@ class LaunchEnv(gym.Env):
         self._seed = seed
         self.rng = np.random.RandomState(seed)
 
-    def reset(self, target_x=None, target_y=None):
-        # If no target supplied, sample a random target in front (0..x_range)
+    def reset(self, *, seed=None, options=None, target_x=None, target_y=None):
+        """Reset environment.
+
+        Compatible with Gymnasium / stable-baselines3 which call `reset(seed=...)`
+        and expect `(obs, info)` to be returned. For backward compatibility
+        callers can still use positional `target_x`/`target_y` by name.
+        """
+        # If a seed is provided, reseed RNG
+        if seed is not None:
+            try:
+                # follow gym.Env.reset semantics
+                self.seed(seed)
+            except Exception:
+                self._seed = seed
+                self.rng = np.random.RandomState(seed)
+
+        # If no target supplied, sample a random target in front (10..x_range)
         if target_x is None:
             target_x = float(self.rng.uniform(10.0, self.x_range))
         if target_y is None:
@@ -109,7 +124,10 @@ class LaunchEnv(gym.Env):
 
         obs = np.array([self.target_x, self.target_y, self.calib_angle, self.calib_speed], dtype=np.float32)
         self._last_info = {"target_x": self.target_x, "target_y": self.target_y}
-        return obs
+
+        # return observation and info dict to match gymnasium API
+        info = dict(self._last_info)
+        return obs, info
 
     def step(self, action):
         # action is [angle, speed]
@@ -165,7 +183,10 @@ class LaunchEnv(gym.Env):
         obs = np.array([self.target_x, self.target_y, self.calib_angle, self.calib_speed], dtype=np.float32)
         self._last_info = info
 
-        return obs, reward, done, info
+        # For Gymnasium-compatible API return (obs, reward, terminated, truncated, info)
+        terminated = bool(done)
+        truncated = False
+        return obs, reward, terminated, truncated, info
 
     def render(self, mode="human"):
         info = self._last_info

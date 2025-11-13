@@ -94,8 +94,8 @@ def online_update(model, target_x, n_steps=256, max_speed=60.0):
             super().__init__(x_range=max(200.0, fixed_target_x * 2.0), max_speed=max_speed)
             self._fixed_target_x = float(fixed_target_x)
 
-        def reset(self, target_x=None, target_y=None):
-            return super().reset(target_x=self._fixed_target_x, target_y=0.0)
+        def reset(self, *, seed=None, options=None, target_x=None, target_y=None):
+            return super().reset(seed=seed, options=options, target_x=self._fixed_target_x, target_y=0.0)
 
     # Build a small vectorized env that always exposes the same target
     new_env = DummyVecEnv([lambda: FixedTargetEnv(target_x)])
